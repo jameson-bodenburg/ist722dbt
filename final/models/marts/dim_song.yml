@@ -1,32 +1,39 @@
-with songs as (
-    select * from {{ ref('stg_songs') }}
-),
-af as (
-    select * from {{ ref('stg_acoustic_features') }}
-)
-select
-    row_number() over (order by s.song_id) as songkey,
-    s.song_id as songid,
-    s.song_name as songname,
-    replace(coalesce(
-        regexp_substr(s.billboard, '[(]''([^'']*)''', 1, 1, 'e', 1),
-        regexp_substr(s.billboard, '[(]"([^"]*)"', 1, 1, 'e', 1)
-    ), '\\', '') as billboardsongname,
-    replace(coalesce(
-        regexp_substr(s.billboard, ', u?''([^'']*)''[)]', 1, 1, 'e', 1),
-        regexp_substr(s.billboard, ', u?"([^"]*)"[)]', 1, 1, 'e', 1)
-    ), '\\', '') as billboardartistcredit,
-    regexp_count(s.artists, '''[A-Za-z0-9]{22}'':') as artistcount,
-    s.song_type as songtype,
-    s.is_explicit as isexplicit,
-    case af.musical_key
-        when 0 then 'C'      when 1 then 'C#/Db'  when 2 then 'D'
-        when 3 then 'D#/Eb'  when 4 then 'E'      when 5 then 'F'
-        when 6 then 'F#/Gb'  when 7 then 'G'      when 8 then 'G#/Ab'
-        when 9 then 'A'      when 10 then 'A#/Bb' when 11 then 'B'
-        else 'No key detected'
-    end as keyname,
-    case af.mode when 1 then 'Major' when 0 then 'Minor' end as modename,
-    af.time_signature as timesignature
-from songs s
-    join af on af.song_id = s.song_id
+version: 2
+
+models:
+  - name: dim_song
+    description: Song dimension. One row per song (20,405 rows). Descriptive attributes of a song.
+    columns:
+      - name: songkey
+        description: Dimension key
+        data_tests: [unique, not_null]
+      - name: songid
+        description: Primary key of the source system (business key, Spotify song ID)
+        data_tests: [unique, not_null]
+      - name: songname
+        description: Name of the song on Spotify
+        data_tests: [not_null]
+      - name: billboardsongname
+        description: Song title as listed on the Billboard Hot 100
+        data_tests: [not_null]
+      - name: billboardartistcredit
+        description: Full artist credit as listed on Billboard, e.g. "Luis Fonsi & Demi Lovato"; the reliable source for the lead artist
+        data_tests: [not_null]
+      - name: artistcount
+        description: Number of artists credited on the song
+        data_tests: [not_null]
+      - name: songtype
+        description: Solo or Collaboration (more than one artist)
+        data_tests: [not_null]
+      - name: isexplicit
+        description: Explicit lyrics flag (False = not explicit OR unknown, per source)
+        data_tests: [not_null]
+      - name: keyname
+        description: Estimated musical key, -1 = no key detected
+        data_tests: [not_null]
+      - name: modename
+        description: Modality of the track (1 = Major, 0 = Minor)
+        data_tests: [not_null]
+      - name: timesignature
+        description: Estimated beats per bar
+        data_tests: [not_null]
