@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: musicoset
+    database: raw
+    schema: musicoset
+    tables:
+      - name: songs
+        columns:
+          - name: song_id
+            data_tests: [unique, not_null]
+      - name: tracks
+        columns:
+          - name: song_id
+            data_tests: [unique, not_null]
+      - name: acoustic_features
+        columns:
+          - name: song_id
+            data_tests: [unique, not_null]
+      - name: artists
+        columns:
+          - name: artist_id
+            data_tests: [unique, not_null]
+      - name: albums
+        columns:
+          - name: album_id
+            data_tests: [unique, not_null]
