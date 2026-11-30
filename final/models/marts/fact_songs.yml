@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: fact_songs
+    description: Transaction fact table. One row per song (20,405 rows) with the song's Spotify acoustic measures and popularity.
+    columns:
+      - name: songkey
+        description: Dimension FK for dim_song; also the PK
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_song')
+                field: songkey
+      - name: artistkey
+        description: Dimension FK for dim_artist (first-listed artist on the song)
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_artist')
+                field: artistkey
+      - name: albumkey
+        description: Dimension FK for dim_album
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_album')
+                field: albumkey
+      - name: releasedatekey
+        description: Dimension FK for dim_date (album release date); defaults to first day of month when month is not included
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: datekey
+      - name: durationms
+        description: Duration of the track in milliseconds
+        data_tests: [not_null]
+      - name: acousticness
+        description: Confidence 0.0-1.0 that the track is acoustic
+        data_tests: [not_null]
+      - name: danceability
+        description: How suitable the track is for dancing, 0.0-1.0
+        data_tests: [not_null]
+      - name: energy
+        description: Perceptual intensity and activity, 0.0-1.0
+        data_tests: [not_null]
+      - name: instrumentalness
+        description: Likelihood the track has no vocals, 0.0-1.0
+        data_tests: [not_null]
+      - name: liveness
+        description: Likelihood the track was performed live, 0.0-1.0
+        data_tests: [not_null]
+      - name: speechiness
+        description: Presence of spoken words, 0.0-1.0
+        data_tests: [not_null]
+      - name: valence
+        description: Musical positiveness, 0.0-1.0
+        data_tests: [not_null]
+      - name: loudness
+        description: Average loudness of the track in dB
+        data_tests: [not_null]
+      - name: tempo
+        description: Estimated tempo in beats per minute
+        data_tests: [not_null]
+      - name: songpopularity
+        description: Spotify song popularity 0-100 at time of data collection (09/26)
+        data_tests: [not_null]
