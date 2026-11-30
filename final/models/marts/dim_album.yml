@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: dim_album
+    description: Album dimension. One row per album, plus an Unknown member (-1) for tracks whose album is not in albums.csv.
+    columns:
+      - name: albumkey
+        description: Dimension key (-1 = Unknown member)
+        data_tests: [unique, not_null]
+      - name: albumid
+        description: Primary key of the source system (business key, Spotify album ID)
+        data_tests: [unique, not_null]
+      - name: albumname
+        description: Name of the album on Spotify
+        data_tests: [not_null]
+      - name: billboardalbumname
+        description: Name of the album as listed on Billboard
+      - name: albumtype
+        description: Album, single, or compilation
+        data_tests: [not_null]
+      - name: totaltracks
+        description: Total number of tracks on the album
+        data_tests: [not_null]
+      - name: albumpopularity
+        description: Spotify album popularity, 0-100
