@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dim_artist
+    description: Artist dimension. One row per artist (11,518 rows from artists.csv) plus an Unknown member (-1).
+    columns:
+      - name: artistkey
+        description: Dimension key (-1 = Unknown member)
+        data_tests: [unique, not_null]
+      - name: artistid
+        description: Primary key of the source system (business key, Spotify artist ID)
+        data_tests: [unique, not_null]
+      - name: artistname
+        description: Name of the artist
+        data_tests: [not_null]
+      - name: followers
+        description: Total Spotify followers at time of data collection (09/26)
+      - name: artistpopularity
+        description: Spotify artist popularity, 0-100, based on popularity of all the artist's tracks
+        data_tests: [not_null]
+      - name: artisttype
+        description: Singer, band, duo, rapper, or DJ
+        data_tests: [not_null]
+      - name: maingenre
+        description: Main genre the artist is associated with
+        data_tests: [not_null]
+      - name: genres
+        description: List of all genres the artist is associated with (empty list if unclassified)
+        data_tests: [not_null]
